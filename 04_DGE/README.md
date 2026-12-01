@@ -100,4 +100,3 @@ Job logs and intermediate files
 ## Additional Notes
 - The two R Markdown files are identical except for the lines that select and rename the columns of counts.txt for each experiment and the analysis name used in the output file names.
 - Sequence files (reads, genome FASTA, GTF, STAR index, SRA records, and BAM files) are present in the Explorer directory but are not pushed to GitHub.
-- Albuterol is spelled "Albutrol" in the PCA and heatmap file names.
