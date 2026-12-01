@@ -1,0 +1,183 @@
+---
+title: "counts"
+author: "Nicolas Galgano"
+output: html_document
+date: "2026-10-29"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+# Read in counts table
+counts_fun <- read.table("counts.txt", row.names = 1, header = TRUE)
+
+# remove Chr, Start, End, Strand, Length columns
+counts_fun <- counts_fun[, -(1:5)]
+
+# Check column names
+colnames(counts_fun)
+# columns are in order: 508, 509, 510, 512, 513, 514, 516, 517, 518, 520, 521, 522
+
+# control vs dex (filters out albuterol)
+counts_fun <- counts_fun[, c(1,2,4,5,7,8,10,11)]
+colnames(counts_fun) <- c("Untreated1","Dexa1","Untreated2","Dexa2","Untreated3","Dexa3","Untreated4","Dexa4")
+
+```
+
+```{r}
+#BiocManager::install("DESeq2")
+
+library(DESeq2)
+```
+
+## Sample information
+
+```{r coldata}
+coldata <- data.frame(
+  cell  = factor(c("N61311", "N61311", "N052611", "N052611",
+                   "N080611", "N080611", "N061011", "N061011")),
+  dex   = factor(c("untrt", "trt", "untrt", "trt",
+                   "untrt", "trt", "untrt", "trt"),
+                 levels = c("untrt", "trt")),
+
+  row.names = colnames(counts_fun)
+)
+
+coldata
+```
+
+## Generate a DESeq data object
+
+DESeq2 needs the counts as a matrix of whole numbers, so the first step is to convert the counts table to a matrix.
+
+```{r to-matrix}
+counts_matrix <- as.matrix(counts_fun)
+```
+
+Be sure it worked. The command below should give output "numeric":
+```{r}
+mode(counts_matrix)
+```
+
+**Check:** `class()` returns `"matrix"`
+```{r}
+class(counts_matrix)
+```
+
+### The check that matters most
+
+DESeq2 assumes column *i* of the counts matrix corresponds to row *i* of `coldata`. It does not verify this for you.
+
+```{r critical-check}
+all(colnames(counts_matrix) == rownames(coldata))
+```
+
+**Check:** This must print `TRUE`. If it prints `FALSE`, do not continue.
+
+## Set the reference level
+
+R orders factor levels alphabetically by default, which would make `trt` the reference. We want "untrt" as the reference.
+
+```{r factors}
+coldata$dex  <- factor(coldata$dex)
+coldata$cell <- factor(coldata$cell)
+
+coldata$dex <- relevel(coldata$dex, ref = "untrt")
+levels(coldata$dex)
+```
+
+**Check:** `"untrt"` appears first.
+
+## Assemble the DESeqDataSet
+
+```{r dds}
+# BiocManager::install("DESeq2")   # only needs to be run once
+library(DESeq2)
+
+dds <- DESeqDataSetFromMatrix(
+  countData = counts_matrix,
+  colData   = coldata,
+  design    = ~ cell + dex
+)
+
+dds
+```
+
+## Run DESeq2 and PCA
+
+```{r deseq}
+dds <- DESeq(dds)
+vsdata <- vst(dds, blind = FALSE)
+```
+
+```{r pca}
+pca_data <- plotPCA(vsdata, intgroup = "dex")
+pca_data
+
+library(ggplot2)
+
+ggsave(paste0("PCA_Dexamethasone.png"), plot = pca_data,
+       width = 6, height = 5, dpi = 300)
+
+pca_data
+```
+
+## Results
+
+```{r results}
+res <- results(dds, contrast = c("dex", "trt", "untrt"))
+res
+
+sigs <- na.omit(res)
+sigs <- sigs[sigs$padj < 0.05, ]
+sigs
+
+sigs.s <- sigs[order(sigs$padj), ]
+sigs.s
+```
+
+```{r}
+#BiocManager::install("AnnotationDbi")
+#BiocManager::install("org.Hs.eg.db")
+#BiocManager::install("ComplexHeatmap")
+```
+
+```{r}
+library(ComplexHeatmap)
+library(AnnotationDbi)
+library(org.Hs.eg.db)
+```
+
+```{r}
+sigs.df <- as.data.frame(sigs.s)
+sigs.df
+
+top50 <- rownames(sigs.df)[1:50]
+
+sigs.df$symbol <- mapIds(org.Hs.eg.db, keys = rownames(sigs.df), keytype = "ENSEMBL", column = "SYMBOL")
+
+sigs.df
+
+```
+
+```{r}
+mat <- counts(dds, normalized = TRUE) [top50, ]
+
+mat.z <- t(apply(mat, 1, scale))
+
+colnames(mat.z) <- colnames(mat)
+
+h <- Heatmap(mat.z, cluster_rows = T, cluster_columns = T, column_labels = colnames(mat.z), name = "Z-score", row_labels = sigs.df[rownames(mat.z),]$symbol, row_names_gp = gpar(fontsize = 7), column_names_gp = gpar(fontsize = 9))
+
+h
+
+png(paste0("heatmap_top50_Dexamethasone.png"),
+    width = 7, height = 9, units = "in", res = 300)
+draw(h)
+dev.off()
+```
+
+
+

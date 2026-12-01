@@ -1,0 +1,1 @@
+/courses/BIOL2406.202710/shared/star_env/bin/STAR: line 8: 3026844 Illegal instruction     (core dumped) "${cmd}" "$@"
