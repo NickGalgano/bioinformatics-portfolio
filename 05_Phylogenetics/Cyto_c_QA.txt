@@ -1,0 +1,21 @@
+1. Look at the list of species whose sequences you'll be comparing. Which species do you think will form clades? 
+I think some of the bird species like pigeons, ducks, penguins, and chickens will from clads, turtles and snakes might form a clade, and humans with the macaque.
+
+4. A. Look for substitutions in the alignment. Are they in particular regions, and what might that suggest about functional constraints?
+Substitutionsseem to  mostly occur at the ends of the protein and at a few scattered spots. The central regions are almost identical across all species, which suggests they're under strong functional constraint, likely because they're needed for the protein's core function.
+
+4. B. Which pair of species is most similar, and which is most divergent — does that match your prediction?
+The most similar pairs are human and rhesus, horse and donkey, and chicken and penguin, each differing at only about one position. Yeast is by far the most divergent, differing from every other species at many sites, including its extra N-terminal residues.
+
+5. A. Considering the lecture content on phylogenetics, is this a character-based or distance-based method?
+It's character-base since  maximum likelihood evaluates each aligned site (character) directly under a substitution model, rather than first collapsing the alignment into pairwise distances.
+
+B. What is the LG model (you’ll need to look it up – it is not in the slide set)?
+LG (Le & Gascuel, 2008) is an empirical amino acid substitution model. Its matrix of replacement rates between amino acids was estimated from a large set of protein alignments, which makes it an improvement on older matrices like JTT and WAG.
+
+C. How might the choice of model could affect your tree?
+The model sets how likely each substitution is, so a poorly fitting model can misestimate branch lengths and support values, or even produce the wrong topology.
+
+7. Write a few lines interpreting your results. For example, do the clades reflect the groupings you expected? Where is the outgroup located? What clades have the strongest bootstrap support and which clades are weakly supported? How does your tree compare to the cartoon tree in the slide set?
+My ML tree mostly gives the expected groups. Horse and donkey pair together within a broader mammal cluster, and the birds cluster with turtle, as in the slide tree. However, the tree isn't rooted on the outgroup of yeast, which should be the outgroup, sits on a very long branch nested inside the bird/turtle clade, and snake is placed unexpectedly with human and rhesus. Both placements are likely artifacts of long branches and few informative sites. All support values are moderate to weak (about 0.65–0.74). The deeper mammal nodes are best supported (about 0.74 and 0.73), and the human–snake (0.65) and chicken–penguin (0.65) groupings are weakest. Compared with the cartoon tree, which separates primates from the other mammals, puts turtle next to the birds, and places snake as the deeply diverging lineage, my tree agrees on the broad mammal and bird groupings but differs in root placement and in where snake and yeast fall.
+
