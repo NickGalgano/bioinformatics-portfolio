@@ -90,17 +90,11 @@ Part 2
 ## Programs and Versions
 - Explorer HPC Bash: GNU bash 5.1.8(1)
 - NCBI BLASTp (web, RefSeq Proteins)
-- Clustal Omega (web): [FILL IN]
-- PhyML: [FILL IN]
 - FigTree: 1.4.4
 - R: 4.5.2
 - Bioconductor: 3.22
-- ape: [FILL IN]
-- phangorn: [FILL IN]
-- seqinr: [FILL IN]
-- ggtree: [FILL IN]
 - Git: 2.47.3
 
 ## Additional Notes
 - Sequence headers were renamed to common names before alignment so the alignment and tree are readable.
-- The system R library on Explorer is read-only, so ggtree and its dependencies were installed to a personal library (`~/R/library`, set with `R_LIBS_USER` in `~/.Renviron`) using `BiocManager::install(..., update = FALSE)`.
+
