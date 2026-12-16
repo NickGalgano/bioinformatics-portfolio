@@ -1,0 +1,146 @@
+---
+title: "broad_DGE_final"
+author: "Nicolas Galgano"
+date: "2026-12-16"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+# Install readr (only needed once)
+install.packages("readr")
+BiocManager::install(c("DESeq2", "AnnotationDbi", "org.Dm.eg.db", "ComplexHeatmap"))
+```
+## Load the librarys needed
+```{r}
+library(readr)
+library(DESeq2)
+library(ComplexHeatmap)
+library(AnnotationDbi)
+library(org.Dm.eg.db)
+library(ggplot2)
+```
+
+
+```{r}
+# Read in the counts and info tables
+counts <- read_tsv("Broad_Inst_dataset/BI_gene_counts.tsv")
+info <- read.csv("Broad_Inst_dataset/BI_sample_info.csv")
+
+# Examine contents
+colnames(counts)
+info
+
+```
+
+```{r}
+# Move gene_id into the row names so the matrix is numbers only
+counts <- as.data.frame(counts)
+rownames(counts) <- counts$gene_id
+counts <- as.matrix(counts[, -1])
+
+# Keep genes with more than 50 reads in total
+counts_f <- counts[which(rowSums(counts) > 50), ]
+dim(counts_f)
+```
+
+
+```{r}
+# Change sample info names samples to match the count columns.
+
+coldata <- data.frame(condition = info$condition, type = info$type,
+                      row.names = sub("fb", "", info$file))
+
+# "single-read" / "paired-end" -> "single" / "paired" 
+coldata$type <- factor(sub("-.*", "", coldata$type))
+
+# Untreated is the reference (control) level
+coldata$condition <- factor(coldata$condition, levels = c("untreated", "treated"))
+
+# The sample info and the count table list samples in different orders, so reorder
+coldata <- coldata[colnames(counts_f), ]
+all(rownames(coldata) == colnames(counts_f))  # must be TRUE
+coldata
+```
+
+
+
+```{r}
+# Library type (single-read vs paired-end) is included in the design so that the treated vs untreated comparison is adjusted for it.
+dds <- DESeqDataSetFromMatrix(countData = counts_f, colData = coldata, design = ~ type + condition)
+dds
+dds <- DESeq(dds)
+vsdata <- vst(dds, blind = FALSE)
+```
+```{r}
+# Make PCA plot
+pca_data <- plotPCA(vsdata, intgroup = c("condition", "type"))
+pca_data
+```
+
+```{r}
+# Look at results table
+res <- results(dds, contrast = c("condition", "treated", "untreated"))
+res
+summary(res)
+
+# Look at significance table
+sigs <- na.omit(res)
+sigs <- sigs[sigs$padj < 0.05, ]
+sigs
+
+sigs.s <- sigs[order(sigs$padj), ]
+sigs.s
+```
+
+```{r}
+# Add gene names
+sigs.df <- as.data.frame(sigs.s)
+
+top50 <- head(rownames(sigs.df), 50)
+
+sigs.df$symbol <- mapIds(org.Dm.eg.db, keys = rownames(sigs.df), keytype = "FLYBASE",
+                         column = "SYMBOL", multiVals = "first")
+
+# If a gene has no symbol, show its FlyBase ID instead
+sigs.df$symbol <- ifelse(is.na(sigs.df$symbol), rownames(sigs.df), sigs.df$symbol)
+
+head(sigs.df)
+```
+
+
+```{r}
+#Heatmap of the top 50 genes
+
+mat <- counts(dds, normalized = TRUE)[top50, ]
+
+mat.z <- t(apply(mat, 1, scale))
+colnames(mat.z) <- colnames(mat)
+
+h <- Heatmap(mat.z, cluster_rows = TRUE, cluster_columns = TRUE,
+             column_labels = colnames(mat.z), name = "Z-score",
+             row_labels = sigs.df[rownames(mat.z), ]$symbol)
+
+h
+```
+
+
+```{r}
+# Save outputs
+
+png("BI_heatmap.png", width = 800, height = 1000, res = 150)
+draw(h)
+dev.off()
+
+ggsave(paste0("PCA_plot_final.png"), plot = pca_data,
+       width = 6, height = 5, dpi = 300)
+
+write.csv(sigs.df, file = "BI_sigs_df.csv")
+```
+
+
+
+
