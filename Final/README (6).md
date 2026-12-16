@@ -16,7 +16,7 @@ This README gives an overview of the submitted files, describes what each one is
 ## Repository Organization
 - README.md — This file
 - DGE_analysis_summary.md — Written summary of the approach, key findings, decisions, and limitations
-- transcript.md — Complete transcript of the analysis interview, including the final assessment
+- transcript.pdf — Complete transcript of the analysis interview, including the final assessment
 - reflection.md — Answers to the post-interview reflection questions
 - broad_DGE_final.Rmd — R Markdown file containing the full DGE analysis
 - BI_gene_counts.tsv — Input: raw read counts per gene (rows) for each sample (columns)
@@ -53,14 +53,7 @@ This README gives an overview of the submitted files, describes what each one is
 ## Programs and Versions
 - R: 4.5.2
 - Bioconductor: 3.22
-- DESeq2: [FILL IN]
-- ComplexHeatmap: 2.26.1
-- AnnotationDbi: [FILL IN]
-- org.Dm.eg.db: [FILL IN]
-- readr: [FILL IN]
-- ggplot2: [FILL IN]
 
 ## Additional Notes
-- Packages were installed to a personal library (`~/R/library`) on Explorer because the system library is not writable and some of its packages were outdated.
 - A fuller explanation of results and analysis decisions is in `DGE_analysis_summary.md`.
-- The interview about this analysis is in `transcript.md`, and my reflection on it is in `reflection.md`.
+- The interview about this analysis is in `transcript.pdf`, and my reflection on it is in `reflection.md`.
